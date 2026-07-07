@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h2 class="mb-4">{{ title }}</h2>
+
+{% if form.non_field_errors or formset.non_form_errors %}
+    <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        {% for error in formset.non_form_errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+{% endif %}
+
+<form method="post" id="entry-form">
+    {% csrf_token %}
+
+    <div class="card p-4 mb-4">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <label class="form-label">{{ form.date.label }}</label>
+                {{ form.date }}
+                {% for error in form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label">{{ form.reference.label }}</label>
+                {{ form.reference }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">{{ form.narration.label }}</label>
+                {{ form.narration }}
+                {% for error in form.narration.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <h5 class="mb-3">Lines (double entry — total debit must equal total credit)</h5>
+        {{ formset.management_form }}
+
+        <div id="formset-container">
+            <table class="table" id="lines-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30%">Account</th>
+                        <th style="width: 15%">Debit</th>
+                        <th style="width: 15%">Credit</th>
+                        <th style="width: 30%">Description</th>
+                        <th style="width: 10%">Remove</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for line_form in formset %}
+                    <tr class="line-form">
+                        <td>
+                            {{ line_form.id }}
+                            {{ line_form.account }}
+                            {% for error in line_form.account.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </td>
+                        <td>{{ line_form.debit }}</td>
+                        <td>{{ line_form.credit }}</td>
+                        <td>{{ line_form.description }}</td>
+                        <td class="text-center">
+                            {% if formset.can_delete %}
+                                <div class="form-check">
+                                    {{ line_form.DELETE }}
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if line_form.non_field_errors %}
+                    <tr><td colspan="5" class="text-danger small">{{ line_form.non_field_errors }}</td></tr>
+                    {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button type="button" id="add-line" class="btn btn-sm btn-outline-primary">+ Add Line</button>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Save Transaction</button>
+        <a href="{% url 'ledger:entry_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+<script>
+document.getElementById('add-line').addEventListener('click', function () {
+    const totalFormsInput = document.getElementById('id_lines-TOTAL_FORMS');
+    const formIdx = parseInt(totalFormsInput.value, 10);
+    const rows = document.querySelectorAll('#lines-table tbody tr.line-form');
+    const lastRow = rows[rows.length - 1];
+    const newRow = lastRow.cloneNode(true);
+
+    // Replace the form index in all name/id attributes and clear values
+    newRow.querySelectorAll('input, select').forEach(function (el) {
+        const name = el.getAttribute('name');
+        const id = el.getAttribute('id');
+        if (name) {
+            el.setAttribute('name', name.replace(/lines-(\d+)-/, 'lines-' + formIdx + '-'));
+        }
+        if (id) {
+            el.setAttribute('id', id.replace(/lines-(\d+)-/, 'lines-' + formIdx + '-'));
+        }
+        if (el.type === 'checkbox') {
+            el.checked = false;
+        } else if (el.tagName === 'SELECT') {
+            el.selectedIndex = 0;
+        } else {
+            el.value = '';
+        }
+    });
+
+    document.querySelector('#lines-table tbody').appendChild(newRow);
+    totalFormsInput.value = formIdx + 1;
+});
+</script>
+{% endblock %}

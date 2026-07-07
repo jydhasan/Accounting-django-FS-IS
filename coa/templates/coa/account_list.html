@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Chart of Accounts{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Chart of Accounts</h2>
+    <a href="{% url 'coa:account_create' %}" class="btn btn-primary">+ New Account</a>
+</div>
+
+<div class="mb-3">
+    <div class="btn-group" role="group">
+        <a href="{% url 'coa:account_list' %}" class="btn btn-sm {% if not selected_type %}btn-dark{% else %}btn-outline-dark{% endif %}">All</a>
+        {% for value, label in account_types %}
+            <a href="?type={{ value }}" class="btn btn-sm {% if selected_type == value %}btn-dark{% else %}btn-outline-dark{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Parent</th>
+                <th class="text-end">Balance</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in accounts_with_balance %}
+            <tr>
+                <td>{{ row.account.code }}</td>
+                <td><a href="{% url 'coa:account_detail' row.account.pk %}">{{ row.account.name }}</a></td>
+                <td><span class="badge bg-secondary">{{ row.account.get_account_type_display }}</span></td>
+                <td>{{ row.account.parent|default:"—" }}</td>
+                <td class="text-end {% if row.account.normal_balance == 'DEBIT' %}balance-debit{% else %}balance-credit{% endif %}">
+                    {{ row.balance|floatformat:2 }}
+                </td>
+                <td>
+                    {% if row.account.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </td>
+                <td><a href="{% url 'coa:account_edit' row.account.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No accounts yet. Create your first account above.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

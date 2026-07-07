@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Balance Sheet{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Balance Sheet</h2>
+    <form method="get" class="d-flex gap-2">
+        <label class="col-form-label">As of</label>
+        <input type="date" name="as_of" value="{{ as_of|date:'Y-m-d' }}" class="form-control form-control-sm">
+        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="mb-3">Assets</h5>
+            <table class="table table-sm mb-0">
+                <tbody>
+                {% for row in asset_rows %}
+                    <tr>
+                        <td>{{ row.account.code }} - {{ row.account.name }}</td>
+                        <td class="text-end">{{ row.balance|floatformat:2 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" class="text-muted text-center py-3">No asset accounts.</td></tr>
+                {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold border-top">
+                        <td>Total Assets</td>
+                        <td class="text-end">{{ total_assets|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3 mb-3">
+            <h5 class="mb-3">Liabilities</h5>
+            <table class="table table-sm mb-0">
+                <tbody>
+                {% for row in liability_rows %}
+                    <tr>
+                        <td>{{ row.account.code }} - {{ row.account.name }}</td>
+                        <td class="text-end">{{ row.balance|floatformat:2 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" class="text-muted text-center py-3">No liability accounts.</td></tr>
+                {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold border-top">
+                        <td>Total Liabilities</td>
+                        <td class="text-end">{{ total_liabilities|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="card p-3">
+            <h5 class="mb-3">Equity</h5>
+            <table class="table table-sm mb-0">
+                <tbody>
+                {% for row in equity_rows %}
+                    <tr>
+                        <td>{{ row.account.code }} - {{ row.account.name }}</td>
+                        <td class="text-end">{{ row.balance|floatformat:2 }}</td>
+                    </tr>
+                {% endfor %}
+                    <tr>
+                        <td class="fst-italic">Current period net income</td>
+                        <td class="text-end fst-italic">{{ current_period_net_income|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold border-top">
+                        <td>Total Equity</td>
+                        <td class="text-end">{{ total_equity|floatformat:2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3 mt-4">
+    <div class="row">
+        <div class="col-md-6"><strong>Total Assets:</strong> {{ total_assets|floatformat:2 }}</div>
+        <div class="col-md-6"><strong>Total Liabilities + Equity:</strong> {{ total_liabilities_and_equity|floatformat:2 }}</div>
+    </div>
+    <div class="mt-2">
+        {% if is_balanced %}
+            <span class="badge bg-success">Balanced — Assets = Liabilities + Equity</span>
+        {% else %}
+            <span class="badge bg-danger">Not balanced — please review your entries</span>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

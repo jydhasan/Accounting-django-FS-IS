@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ account.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ account.code }} - {{ account.name }}</h2>
+    <a href="{% url 'coa:account_edit' account.pk %}" class="btn btn-outline-secondary">Edit Account</a>
+</div>
+
+<div class="card p-3 mb-4">
+    <div class="row">
+        <div class="col-md-3"><strong>Type:</strong> {{ account.get_account_type_display }}</div>
+        <div class="col-md-3"><strong>Normal Balance:</strong> {{ account.normal_balance }}</div>
+        <div class="col-md-3"><strong>Current Balance:</strong>
+            <span class="{% if account.normal_balance == 'DEBIT' %}balance-debit{% else %}balance-credit{% endif %}">
+                {{ balance|floatformat:2 }}
+            </span>
+        </div>
+        <div class="col-md-3"><strong>Status:</strong> {% if account.is_active %}Active{% else %}Inactive{% endif %}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white"><strong>Transaction History</strong></div>
+    <table class="table mb-0">
+        <thead>
+            <tr><th>Date</th><th>Reference</th><th>Description</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr>
+        </thead>
+        <tbody>
+        {% for line in lines %}
+            <tr>
+                <td><a href="{% url 'ledger:entry_detail' line.entry.pk %}">{{ line.entry.date }}</a></td>
+                <td>{{ line.entry.reference }}</td>
+                <td>{{ line.description|default:line.entry.narration }}</td>
+                <td class="text-end">{% if line.debit %}{{ line.debit|floatformat:2 }}{% endif %}</td>
+                <td class="text-end">{% if line.credit %}{{ line.credit|floatformat:2 }}{% endif %}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No transactions posted to this account yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

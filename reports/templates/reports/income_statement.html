@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Income Statement{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Income Statement</h2>
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <label class="col-form-label">From</label>
+        <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-control form-control-sm">
+        <label class="col-form-label">To</label>
+        <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="form-control form-control-sm">
+        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+    </form>
+</div>
+
+<div class="card p-3 mb-3">
+    <h5 class="mb-3">Income</h5>
+    <table class="table table-sm mb-0">
+        <tbody>
+        {% for row in income_rows %}
+            <tr>
+                <td>{{ row.account.code }} - {{ row.account.name }}</td>
+                <td class="text-end">{{ row.balance|floatformat:2 }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="2" class="text-muted text-center py-3">No income accounts.</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold border-top">
+                <td>Total Income</td>
+                <td class="text-end">{{ total_income|floatformat:2 }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="card p-3 mb-3">
+    <h5 class="mb-3">Expenses</h5>
+    <table class="table table-sm mb-0">
+        <tbody>
+        {% for row in expense_rows %}
+            <tr>
+                <td>{{ row.account.code }} - {{ row.account.name }}</td>
+                <td class="text-end">{{ row.balance|floatformat:2 }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="2" class="text-muted text-center py-3">No expense accounts.</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold border-top">
+                <td>Total Expenses</td>
+                <td class="text-end">{{ total_expense|floatformat:2 }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Net Income</h5>
+        <span class="fs-4 fw-bold {% if net_income >= 0 %}text-success{% else %}text-danger{% endif %}">
+            {{ net_income|floatformat:2 }}
+        </span>
+    </div>
+    <div class="text-muted small mt-1">Period: {{ start }} to {{ end }}</div>
+</div>
+{% endblock %}
